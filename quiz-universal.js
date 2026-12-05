@@ -1,88 +1,25 @@
 (function(){
 'use strict';
-const KEY='kelas4_quiz_history_v1';
-const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-function qs(){return [...document.querySelectorAll('input[type="radio"][name],input[type="checkbox"][name]')];}
-function groups(){const seen=new Set(),a=[];qs().forEach(x=>{if(!seen.has(x.name)){seen.add(x.name);a.push(x.name)}});return a;}
-function questionBox(name){const x=document.querySelector('input[name="'+CSS.escape(name)+'"]');return x&&x.closest('.q,.card,.question,section,article,fieldset,div');}
-function getTitle(box,i){return (box?.querySelector('h2,h3,h4,p')?.innerText||('Soal '+(i+1))).trim();}
-function method(title){
- const t=title.toLowerCase();
- if(/what time|time is it|o'clock|jam/.test(t)) return 'Perhatikan informasi waktu pada soal. Cocokkan angka/jarum atau keterangan waktunya, lalu pilih jawaban yang sesuai.';
- if(/how many|berapa/.test(t)) return 'Cari jumlah yang ditanyakan. Hitung atau gunakan informasi pada soal, lalu cocokkan dengan pilihan jawaban.';
- if(/where|di mana|next to|behind|between|in front/.test(t)) return 'Cari kata yang menunjukkan tempat atau posisi. Perhatikan hubungan antarobjek, kemudian pilih posisi yang tepat.';
- if(/does|do you|is |are |has |have |can |must|should/.test(t)) return 'Perhatikan kata tanya dan pola kalimat. Tentukan informasi yang diminta, lalu cocokkan dengan pilihan yang paling tepat.';
- if(/which|what|who|when|why|how/.test(t)) return 'Baca kata tanya dengan teliti. Tentukan informasi yang diminta, kemudian bandingkan semua pilihan sebelum memilih.';
- return 'Baca soal sampai selesai, tentukan kata kunci, hubungkan dengan materi, bandingkan pilihan jawaban, lalu pilih jawaban yang paling sesuai.';
-}
-function injectStyle(){
- if(document.getElementById('k4q-style'))return;
- const s=document.createElement('style');s.id='k4q-style';s.textContent='.k4q-panel{background:#fff;border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 5px 18px #0002}.k4q-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.k4q-row input{flex:1;min-width:220px;padding:11px;border:1px solid #bbb;border-radius:10px}.k4q-btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#176b4b;color:#fff}.k4q-btn.alt{background:#283593}.k4q-btn.warn{background:#ef6c00}.k4q-history{margin-top:12px}.k4q-history div{padding:9px;border-bottom:1px solid #ddd}.k4q-review{margin-top:18px}.k4q-card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:10px 0;background:#fafafa}.k4q-card .method{background:#eef7ff;border-radius:10px;padding:10px;margin-top:10px}.k4q-card .chosen{font-weight:700}.k4q-card .unanswered{color:#b71c1c}.k4q-note{font-size:13px;color:#607d8b;margin-top:7px}';
- document.head.appendChild(s);
-}
-function resultText(){const el=document.querySelector('#result,#scoreBox,#score,.result,[aria-live="polite"]');return el?.innerText||''}
-function numericScore(){
- const t=resultText(),m=t.match(/(\d+)\s*\/\s*(\d+)/);if(m)return {correct:+m[1],total:+m[2],nilai:Math.round(+m[1]/+m[2]*100)};
- const p=t.match(/(\d+(?:[.,]\d+)?)\s*%/);if(p)return {correct:null,total:null,nilai:Math.round(parseFloat(p[1].replace(',','.')))};
- return null;
-}
-function history(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}}
-const SHEETS_URL='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9UuCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
-function studentField(id,label,placeholder){let el=document.getElementById(id);if(el)return el;const wrap=document.createElement('label');wrap.style.cssText='display:block;min-width:160px;flex:1';wrap.textContent=label;el=document.createElement('input');el.id=id;el.placeholder=placeholder;el.style.cssText='display:block;width:100%;box-sizing:border-box;padding:11px;border:1px solid #bbb;border-radius:10px;margin-top:5px';wrap.appendChild(el);return wrap;}
-async function sendRemote(item){
- const payload={nama:item.nama,name:item.nama,absen:item.absen,nomorAbsen:item.absen,kelas:item.kelas,mapel:document.title||'Kuis',mataPelajaran:document.title||'Kuis',kuis:document.title||location.pathname,namaKuis:document.title||location.pathname,nilai:item.nilai,benar:item.correct,jumlahBenar:item.correct,total:item.total,jumlahSoal:item.total,waktu:item.waktu};
- await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-}
-function renderHistory(){
- const el=document.getElementById('k4q-history');if(!el)return;
- const h=history();el.innerHTML=h.length?h.map((x,i)=>'<div><b>'+esc((i+1)+'. '+x.nama)+'</b> — '+esc(x.nilai+' ('+(x.correct==null?'hasil tersimpan':x.correct+'/'+x.total)+')')+'<br><small>'+esc(x.quiz)+' · '+esc(x.waktu)+'</small></div>').join(''):'Belum ada nilai tersimpan pada perangkat ini.';
-}
-function buildReview(){
- const old=document.getElementById('k4q-review');if(old)old.remove();
- const gs=groups();if(!gs.length)return;
- const wrap=document.createElement('section');wrap.id='k4q-review';wrap.className='k4q-panel k4q-review';
- wrap.innerHTML='<h2>📝 Koreksi & Cara Mengerjakan</h2><p class="k4q-note">Setiap soal ditampilkan kembali bersama jawaban siswa dan langkah pengerjaannya.</p>';
- gs.forEach((name,i)=>{
-   const box=questionBox(name);if(!box)return;
-   const title=getTitle(box,i);
-   const opts=[...box.querySelectorAll('label')].filter(l=>l.querySelector('input[name="'+CSS.escape(name)+'"]'));
-   const chosen=[...box.querySelectorAll('input[name="'+CSS.escape(name)+'"]:checked')].map(x=>x.closest('label')?.innerText?.trim()||x.value);
-   const card=document.createElement('div');card.className='k4q-card';
-   card.innerHTML='<b>'+esc(title)+'</b><div style="margin-top:8px">'+(chosen.length?'<span class="chosen">Jawabanmu: '+esc(chosen.join(', '))+'</span>':'<span class="unanswered">Belum dijawab</span>')+'</div><div class="method"><b>📖 Cara mengerjakan:</b> '+esc(method(title))+'</div>';
-   wrap.appendChild(card);
- });
- const target=document.querySelector('#result,.result')||document.querySelector('form')||document.body;target.insertAdjacentElement('afterend',wrap);
- wrap.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function doCheck(){
- const candidates=[...document.querySelectorAll('button,input[type="button"],input[type="submit"]')].filter(b=>/periksa|check|lihat nilai|lihat hasil/i.test(b.innerText||b.value||'')&&!b.closest('#k4q-panel'));
- const b=candidates[0];if(b)b.click();
- setTimeout(()=>{buildReview()},250);
-}
-function saveIfScore(force){
- const s=numericScore();if(!s){if(force)alert('Periksa nilai terlebih dahulu, lalu tekan Simpan Nilai.');return}
- const nama=(document.getElementById('k4q-name')?.value||'').trim();
- const absen=(document.getElementById('k4q-absen')?.value||'').trim();
- const kelas=(document.getElementById('k4q-kelas')?.value||'').trim();
- if(!nama||!absen||!kelas){if(force)alert('Isi nama, nomor absen, dan kelas sebelum menyimpan nilai.');return}
- const item={nama,absen,kelas,nilai:s.nilai,correct:s.correct,total:s.total,quiz:document.title||location.pathname,waktu:new Date().toISOString()};
- const h=history();h.unshift(item);localStorage.setItem(KEY,JSON.stringify(h.slice(0,100)));renderHistory();
- const msg=document.getElementById('k4q-save-msg');if(msg)msg.textContent='⏳ Nilai disimpan di perangkat; mengirim ke Google Sheets...';
- sendRemote(item).then(()=>{if(msg)msg.textContent='✅ Permintaan pengiriman nilai sudah dikirim. Periksa Google Sheets untuk memastikan data masuk.'}).catch(()=>{if(msg)msg.textContent='⚠️ Gagal mengirim ke Google Sheets. Nilai lokal tetap tersimpan.'});
-}
-function setup(){
- injectStyle();
- if(document.getElementById('k4q-panel'))return;
- const panel=document.createElement('section');panel.id='k4q-panel';panel.className='k4q-panel';
- panel.innerHTML='<h2>🎓 Penilaian Quiz</h2><div class="k4q-row"><input id="k4q-name" placeholder="Nama siswa" autocomplete="name"><input id="k4q-absen" placeholder="Nomor absen" inputmode="numeric"><input id="k4q-kelas" placeholder="Kelas"><button class="k4q-btn" id="k4q-check">✅ Periksa Nilai</button><button class="k4q-btn alt" id="k4q-correct">📝 Koreksi & Cara Mengerjakan</button><button class="k4q-btn" id="k4q-save">💾 Simpan Nilai</button><button class="k4q-btn warn" id="k4q-reset">🔄 Ulangi Quiz</button></div><div id="k4q-save-msg" class="k4q-note"></div><h3>📊 Riwayat Nilai</h3><div id="k4q-history" class="k4q-history"></div>';
- const form=document.querySelector('form');if(form)form.insertAdjacentElement('afterend',panel);else document.body.insertBefore(panel,document.body.firstChild);
- const nm=localStorage.getItem('k4q-name')||'';document.getElementById('k4q-name').value=nm;
- document.getElementById('k4q-name').addEventListener('input',e=>localStorage.setItem('k4q-name',e.target.value));
- document.getElementById('k4q-check').onclick=doCheck;
- document.getElementById('k4q-correct').onclick=()=>{doCheck()};
- document.getElementById('k4q-save').onclick=()=>saveIfScore(true);
- document.getElementById('k4q-reset').onclick=()=>{if(form)form.reset();const r=document.querySelector('#result,.result');if(r)r.style.display='none';const v=document.getElementById('k4q-review');if(v)v.remove();document.getElementById('k4q-save-msg').textContent='';window.scrollTo({top:0,behavior:'smooth'})};
- renderHistory();
-}
+const KEY='kelas4_quiz_history_v2';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9uUCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groups=()=>{const seen=new Set(),out=[];document.querySelectorAll('input[type=radio][name],input[type=checkbox][name]').forEach(x=>{if(!seen.has(x.name)){seen.add(x.name);out.push(x.name)}});return out};
+const boxFor=name=>{const x=document.querySelector('input[name="'+CSS.escape(name)+'"]');return x&&x.closest('.question,.q,.card,fieldset,article,section,li,.soal,div')};
+const titleFor=(box,i)=>box?.querySelector('h2,h3,h4')?.innerText?.trim()||box?.querySelector('b,strong')?.innerText?.trim()||'Soal '+(i+1);
+const hist=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
+function styles(){if($('q4-universal-style'))return;const s=document.createElement('style');s.id='q4-universal-style';s.textContent='.q4u-panel{background:#fff;border:2px solid #dce9e2;border-radius:18px;padding:17px;margin:18px 0;box-shadow:0 5px 18px #0001}.q4u-actions{display:flex;gap:9px;flex-wrap:wrap}.q4u-actions button{border:0;border-radius:10px;padding:11px 15px;background:#176b4b;color:#fff;font-weight:800;cursor:pointer}.q4u-actions .secondary{background:#283593}.q4u-actions .warning{background:#a33b32}.q4u-field{padding:10px;border:1px solid #cbd5d1;border-radius:9px;min-width:145px;flex:1}.q4u-missing{outline:3px solid #d71920!important;background:#fff0f0!important;border-radius:12px!important}.q4u-wrong{border:2px solid #c62828!important;background:#ffebee!important;color:#9f1717!important}.q4u-right{border:2px solid #21834b!important;background:#e8f5e9!important}.q4u-review{margin-top:15px}.q4u-review article{padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:12px}.q4u-muted{font-size:13px;color:#61736b}.q4u-history-row{padding:9px;border-bottom:1px solid #e5e7eb}.q4u-summary{font-size:22px;font-weight:900;margin:12px 0}';document.head.appendChild(s)}
+function resultInfo(){const els=['#result','#scoreBox','#score','.result','.score','[aria-live=polite]'].map(s=>document.querySelector(s)).filter(Boolean);const t=els.map(e=>e.innerText||'').join(' ');let m=t.match(/(\d+)\s*\/\s*(\d+)/);if(m)return{correct:+m[1],total:+m[2],nilai:Math.round(+m[1]/+m[2]*100)};m=t.match(/(\d+(?:[.,]\d+)?)\s*%/);if(m)return{correct:null,total:null,nilai:Math.round(parseFloat(m[1].replace(',','.')))};m=t.match(/(?:nilai|skor|score)\D{0,12}(\d{1,3})/i);if(m)return{correct:null,total:null,nilai:+m[1]};return null}
+function nativeCheck(){const candidates=[...document.querySelectorAll('button,input[type=button],input[type=submit]')].filter(b=>!b.closest('#q4u-panel')&&/periksa|check|nilai|hasil|koreksi|selesai|submit/i.test((b.innerText||b.value||'').trim()));const b=candidates[0];if(b){b.click();return true}const f=document.querySelector('form');if(f){if(typeof f.requestSubmit==='function')f.requestSubmit();else f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return true}return false}
+function unanswered(){return groups().map((name,i)=>({name,i,box:boxFor(name)})).filter(x=>!document.querySelector('input[name="'+CSS.escape(x.name)+'"]:checked'))}
+function markMissing(list){document.querySelectorAll('.q4u-missing').forEach(x=>x.classList.remove('q4u-missing'));list.forEach(x=>x.box?.classList.add('q4u-missing'))}
+function review(){const old=$('q4u-review');if(old)old.remove();const names=groups();if(!names.length)return;const panel=document.createElement('section');panel.id='q4u-review';panel.className='q4u-review';panel.innerHTML='<h3>📝 Periksa Jawaban dan Pembahasan</h3><p class="q4u-muted">Warna hijau menunjukkan jawaban benar dan merah menunjukkan jawaban yang salah, jika halaman kuis menyediakan penanda koreksi.</p>';
+names.forEach((name,i)=>{const box=boxFor(name);if(!box)return;const card=document.createElement('article');const labels=[...box.querySelectorAll('label')].filter(l=>l.querySelector('input[name="'+CSS.escape(name)+'"]'));const chosen=box.querySelector('input[name="'+CSS.escape(name)+'"]:checked');const correct=box.querySelector('input[name="'+CSS.escape(name)+'"].correct, input[name="'+CSS.escape(name)+'"][data-correct=true]');let answerText='';labels.forEach(l=>{const input=l.querySelector('input');const cls=(l.className+' '+input.className).toLowerCase();const feedback=(l.innerText||'');let state='';if(/correct|benar|good|right/.test(cls))state='q4u-right';else if(/wrong|salah|bad|incorrect/.test(cls))state='q4u-wrong';if(input===chosen&&state==='')state='q4u-wrong';if(input===correct)state='q4u-right';if(state==='q4u-right')answerText=feedback;const mark=input===chosen?' — jawaban siswa':'';const el=document.createElement('div');el.className=state;el.style.cssText='padding:7px 9px;margin:5px 0;border-radius:8px';el.textContent=feedback+mark;card.appendChild(el)});const heading=document.createElement('b');heading.textContent=(i+1)+'. '+titleFor(box,i);card.insertBefore(heading,card.firstChild);const fb=box.querySelector('.feedback,.explanation,.pembahasan,.answer,.good,.bad,[id^=fb]');if(fb){const p=document.createElement('p');p.textContent=fb.innerText;card.appendChild(p)}if(!chosen){const p=document.createElement('p');p.className='q4u-wrong';p.textContent='Belum dijawab';card.appendChild(p)}if(answerText){const p=document.createElement('p');p.className='q4u-right';p.textContent='Jawaban benar: '+answerText;card.appendChild(p)}panel.appendChild(card)});
+const anchor=document.querySelector('#result,.result')||document.querySelector('form')||document.body;anchor.insertAdjacentElement('afterend',panel)}
+function renderHistory(){const el=$('q4u-history');if(!el)return;const h=hist();el.innerHTML=h.length?h.map((x,i)=>'<div class="q4u-history-row"><b>'+(i+1)+'. '+esc(x.nama)+'</b> — '+esc(x.nilai)+'/100 · '+esc(x.kuis)+'<br><small>'+esc(x.waktu)+'</small></div>').join(''):'Belum ada riwayat nilai di perangkat ini.'}
+function student(){return{nama:$('q4u-name').value.trim(),absen:$('q4u-absen').value.trim(),kelas:$('q4u-kelas').value.trim()}}
+async function save(){const s=resultInfo();if(!s){alert('Nilai belum terdeteksi. Tekan tombol periksa nilai bawaan kuis terlebih dahulu.');return}const st=student();if(!st.nama||!st.absen||!st.kelas){alert('Lengkapi nama, nomor absen, dan kelas terlebih dahulu.');return}const item={...st,...s,kuis:document.title||location.pathname,mapel:document.title||'Kuis',waktu:new Date().toISOString()};const h=hist();h.unshift(item);localStorage.setItem(KEY,JSON.stringify(h.slice(0,200)));renderHistory();$('q4u-status').textContent='Mengirim nilai ke Google Sheets…';const payload={...item,name:item.nama,mataPelajaran:item.mapel,namaKuis:item.kuis,jumlahBenar:item.correct,jumlahSoal:item.total};try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});$('q4u-status').textContent='Permintaan pengiriman dikirim. Periksa Google Sheets untuk memastikan data masuk.'}catch(e){$('q4u-status').textContent='Pengiriman gagal; riwayat tetap tersimpan di perangkat.'}const result=document.createElement('div');result.className='q4u-summary';result.textContent='Nilai: '+item.nilai+'/100';$('q4u-status').insertAdjacentElement('afterend',result);review()}
+async function finish(){const missing=unanswered();markMissing(missing);if(missing.length){const nums=missing.map(x=>x.i+1).join(', ');if(!confirm('Soal yang belum dijawab: nomor '+nums+'.\n\nTekan OK jika tetap ingin menyelesaikan dan menyimpan nilai. Tekan Batal untuk kembali mengerjakan.'))return}if(!nativeCheck()){alert('Tombol periksa nilai pada kuis ini belum dikenali. Silakan gunakan tombol periksa nilai bawaan terlebih dahulu.');return}setTimeout(()=>{const s=resultInfo();if(s)save();else $('q4u-status').textContent='Pemeriksaan dijalankan. Nilai belum terbaca otomatis; periksa tombol hasil kuis lalu tekan Selesai lagi.'},350)}
+function setup(){if(!groups().length||$('q4u-panel'))return;styles();const panel=document.createElement('section');panel.id='q4u-panel';panel.className='q4u-panel';panel.innerHTML='<h3>📚 Menu Kuis</h3><div class="q4u-actions"><input class="q4u-field" id="q4u-name" placeholder="Nama siswa"><input class="q4u-field" id="q4u-absen" placeholder="Nomor absen" inputmode="numeric"><input class="q4u-field" id="q4u-kelas" placeholder="Kelas"><button id="q4u-finish">✅ Selesai</button><button class="secondary" id="q4u-history-btn">🕘 Riwayat Nilai</button><button class="secondary" id="q4u-review-btn">🔎 Periksa Jawaban</button><button class="warning" id="q4u-retry">↻ Ulangi Kuis</button></div><div id="q4u-status" class="q4u-muted" aria-live="polite"></div><div id="q4u-history" hidden></div>';const form=document.querySelector('form');if(form)form.insertAdjacentElement('afterend',panel);else document.body.appendChild(panel);$('q4u-name').value=localStorage.getItem('q4u-name')||'';$('q4u-name').addEventListener('input',e=>localStorage.setItem('q4u-name',e.target.value));$('q4u-finish').onclick=finish;$('q4u-history-btn').onclick=()=>{$('q4u-history').hidden=!$('q4u-history').hidden;renderHistory()};$('q4u-review-btn').onclick=()=>{nativeCheck();setTimeout(review,300)};$('q4u-retry').onclick=()=>{if(!confirm('Ulangi kuis? Jawaban saat ini akan direset.'))return;const f=document.querySelector('form');if(f)f.reset();document.querySelectorAll('.q4u-missing,.q4u-wrong,.q4u-right').forEach(x=>x.classList.remove('q4u-missing','q4u-wrong','q4u-right'));const res=$('result');if(res)res.style.display='none';const rv=$('q4u-review');if(rv)rv.remove();const sum=document.querySelector('.q4u-summary');if(sum)sum.remove();$('q4u-status').textContent='Kuis siap dikerjakan kembali.';window.scrollTo({top:0,behavior:'smooth'})};renderHistory()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();
