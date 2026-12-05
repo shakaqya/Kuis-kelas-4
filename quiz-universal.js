@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const KEY='kelas4_quiz_history_v2';
-const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9uUCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9uCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=()=>{const seen=new Set(),out=[];document.querySelectorAll('input[type=radio][name],input[type=checkbox][name]').forEach(x=>{if(!seen.has(x.name)){seen.add(x.name);out.push(x.name)}});return out};
