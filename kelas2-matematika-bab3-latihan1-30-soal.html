@@ -29,4 +29,4 @@ document.getElementById('simpan').onclick=()=>{let r=score(),nama=(document.getE
 function renderHistory(){let arr=JSON.parse(localStorage.getItem(storageKey)||'[]');document.getElementById('histList').innerHTML=arr.length?arr.map(x=>'<div class="historyitem"><b>'+x.nama.replace(/[&<>"]/g,'')+'</b> — nilai <b>'+x.nilai+'</b> ('+x.benar+'/'+data.length+' benar, '+x.terjawab+' dijawab)<br><small>'+x.waktu+'</small></div>').join(''):'Belum ada nilai tersimpan di perangkat ini.'}
 document.getElementById('riwayat').onclick=()=>{renderHistory();document.getElementById('hist').classList.toggle('hidden')};
 document.getElementById('ulang').onclick=()=>{quiz.reset();qs.forEach(q=>{q.querySelector('.feedback').classList.add('hidden');q.classList.remove('correct','wrong')});document.getElementById('hasil').textContent='Silakan mulai lagi.';window.scrollTo({top:0,behavior:'smooth'})};
-</script></body></html>
+</script><script src="quiz-universal.js"></script></body></html>
