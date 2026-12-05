@@ -27,4 +27,4 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function clearHist(){if(!confirm('Hapus seluruh riwayat nilai latihan ini dari perangkat?'))return;localStorage.removeItem('alfalaq-latihan1-history');renderHistory();}
 function resetQ(){if(!confirm('Mulai ulang latihan dan kosongkan pilihan jawaban?'))return;form.reset();checked=false;lastScore=null;document.getElementById('result').style.display='none';document.getElementById('review').style.display='none';progress();window.scrollTo({top:0,behavior:'smooth'});}
 render();progress();renderHistory();document.getElementById('student').value=localStorage.getItem('alfalaq-latihan1-name')||'';
-</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v2"></script><script src="quiz-universal.js?v=standard-20261205-v2"></script></body></html>
