@@ -11,4 +11,4 @@ function simpan(){if(!checked)periksa();const h=JSON.parse(localStorage.getItem(
 function renderHistory(){const h=JSON.parse(localStorage.getItem(histKey)||"[]");document.getElementById("historyList").innerHTML=h.length?h.map(x=>'<div style="padding:7px 0;border-bottom:1px solid #eee">📅 '+x.tanggal+' — <b>'+x.nilai+'/'+x.total+'</b></div>').join(""):"Belum ada riwayat nilai."}
 function resetQuiz(){document.getElementById("quiz").reset();document.querySelectorAll(".explain").forEach(x=>x.style.display="none");document.querySelectorAll(".q").forEach(q=>q.classList.remove("good","bad"));checked=false;lastScore=0;document.getElementById("result").innerHTML="<h2>📊 Nilai</h2><p>Belum diperiksa.</p>";}
 document.getElementById("checkBtn").onclick=periksa;document.getElementById("reviewBtn").onclick=koreksi;document.getElementById("saveBtn").onclick=simpan;document.getElementById("resetBtn").onclick=resetQuiz;renderHistory();
-</script><script src="quiz-universal.js"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js"></script></body></html>

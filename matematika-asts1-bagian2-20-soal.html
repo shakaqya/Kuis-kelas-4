@@ -64,4 +64,4 @@ function saveScore(){if(!last)periksaNilai();const nama=(document.getElementById
 function resetQuiz(){render();last=null;document.getElementById('result').textContent='Belum diperiksa.';document.getElementById('review').style.display='none';document.getElementById('saved').style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
 function initMathQuiz2(){render();document.getElementById('checkBtn').onclick=e=>{e.preventDefault();periksaNilai()};document.getElementById('correctionBtn').onclick=e=>{e.preventDefault();correction()};document.getElementById('saveBtn').onclick=e=>{e.preventDefault();saveScore()};document.getElementById('resetBtn').onclick=e=>{e.preventDefault();resetQuiz()};}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initMathQuiz2,{once:true});else initMathQuiz2();
-</script><script src="quiz-universal.js"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js"></script></body></html>
