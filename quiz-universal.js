@@ -24,8 +24,8 @@ async function finish(){const st=student();if(!st.nama||!st.absen||!st.kelas){al
 function cleanupLegacy(){if(!$('q4u-actions-panel'))return;document.querySelectorAll('button,input[type=button],input[type=submit]').forEach(el=>{if(el.closest('#q4u-actions-panel'))return;if(el.closest('.question,.soal,.quiz-question,[data-question],fieldset,.q'))return;el.remove()});document.querySelectorAll('input#name,input[name=name],input#nama,input[name=nama],input[name=studentName],input[id*=student i],input[name*=student i]').forEach(el=>{if(!el.closest('#q4u-identity-panel'))(el.closest('label')||el).remove()});document.querySelectorAll('#history,#historyList,#historyPanel').forEach(el=>{if(!el.closest('#q4u-actions-panel'))el.remove()});document.querySelectorAll('.actions,.action-buttons,.quiz-actions').forEach(w=>{if(!w.closest('#q4u-actions-panel')&&!w.querySelector('button,input[type=button],input[type=submit]')){const text=(w.innerText||'').trim();if(!text||/hasil|nilai|riwayat/i.test(text))w.remove()}})}
 function setup(){if(!isQuizPage())return;if($('q4u-actions-panel')){cleanupLegacy();reposition();return}styles();
 const form=document.querySelector('form'),qs=groups().map(n=>boxFor(n)).filter(Boolean);
-const identity=document.createElement('section');identity.id='q4u-identity-panel';identity.className='q4u-panel';
-identity.innerHTML='<h3>Identitas Siswa <span style="color:#c62828">(wajib diisi setiap mengerjakan kuis)</span></h3><div class="q4u-actions" id="q4u-identity-fields"></div>';
+const identity=$('q4u-identity-panel')||document.createElement('section');identity.id='q4u-identity-panel';identity.className='q4u-panel';
+if(!identity.querySelector('#q4u-nama'))identity.innerHTML='<h3>Identitas Siswa <span style="color:#c62828">(wajib diisi setiap mengerjakan kuis)</span></h3><div class="q4u-actions" id="q4u-identity-fields"></div>';
 const fields=identity.querySelector('#q4u-identity-fields');
 [['nama','Nama siswa'],['absen','No absen'],['kelas','Kelas']].forEach(([key,label])=>{
  let input=document.createElement('input');input.id='q4u-'+key;input.placeholder=label;if(key==='absen')input.inputMode='numeric';input.type='text';
