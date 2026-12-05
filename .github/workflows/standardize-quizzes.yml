@@ -25,7 +25,7 @@ jobs:
                   continue
               text = file.read_text(encoding='utf-8')
               text = re.sub(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*quiz-(?:universal|review-helper)\.js[^"\']*["\'])[^>]*>\s*</script>', '', text, flags=re.I)
-              tag = '<script src="quiz-review-helper.js?v=standard-20261205-v4"></script><script src="quiz-universal.js?v=standard-20261205-v4"></script>'
+              tag = '<script src="quiz-review-helper.js?v=standard-20261205-v5"></script><script src="quiz-universal.js?v=standard-20261205-v5"></script>'
               if re.search(r'</body\s*>', text, re.I):
                   text = re.sub(r'</body\s*>', tag + '</body>', text, count=1, flags=re.I)
               else:
