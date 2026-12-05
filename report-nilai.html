@@ -72,4 +72,5 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 ['search','date','classFilter'].forEach(id=>$(id).addEventListener('input',render));$('refresh').addEventListener('click',load);
 $('csv').addEventListener('click',()=>{const data=visible();const cols=['timestamp','nama','absen','kelas','mapel','kuis','nilai','benar','soal'];const lines=[['Waktu','Nama','Absen','Kelas','Mapel','Kuis','Nilai','Jumlah Benar','Jumlah Soal'],...data.map(r=>cols.map(k=>r[k]))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='report-nilai.csv';a.click();URL.revokeObjectURL(a.href)});
 load();
-</script></body></html>
+</script><script src="quiz-universal.js?v=standard-20261205"></script>
+</body></html>

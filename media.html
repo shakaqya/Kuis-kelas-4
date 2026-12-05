@@ -24,4 +24,5 @@ function show(i){n=Math.max(0,Math.min(ss.length-1,i));ss.forEach((s,j)=>s.class
 function speakSlide(i){if(!('speechSynthesis' in window)){alert('Gunakan Chrome atau Edge untuk fitur suara.');return;}speechSynthesis.cancel();show(i);const u=new SpeechSynthesisUtterance(ss[i].dataset.speech);u.lang='id-ID';u.rate=.9;u.pitch=1.05;u.onend=()=>{if(playingAll&&!stopped){if(n<ss.length-1){n++;setTimeout(()=>speakSlide(n),500);}else{playingAll=false;document.getElementById('startAll').textContent='🔁 PUTAR LAGI DARI AWAL';}}};speechSynthesis.speak(u);}
 function startAll(){if(!('speechSynthesis' in window)){alert('Gunakan Chrome atau Edge untuk fitur suara.');return;}speechSynthesis.cancel();playingAll=true;stopped=false;n=0;document.getElementById('startAll').textContent='🔊 AUDIO SEDANG DIPUTAR...';speakSlide(0);}
 document.getElementById('startAll').addEventListener('click',startAll);document.getElementById('pause').addEventListener('click',()=>{if('speechSynthesis' in window)speechSynthesis.pause();});document.getElementById('stop').addEventListener('click',()=>{stopped=true;playingAll=false;if('speechSynthesis' in window)speechSynthesis.cancel();document.getElementById('startAll').textContent='▶️ MULAI AUDIO DARI AWAL';});show(0);
-</script></body></html>
+</script><script src="quiz-universal.js?v=standard-20261205"></script>
+</body></html>
