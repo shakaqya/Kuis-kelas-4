@@ -23,7 +23,7 @@ main{max-width:1180px;margin:24px auto;padding:0 18px}
 <nav class="nav" aria-label="Menu report">
 <button class="tab active" data-view="all">Report Seluruh Nilai</button>
 <button class="tab" data-view="date">Report per Tanggal</button>
-<button class="tab" data-view="latest">Nilai Paling Update</button>
+<button class="tab" data-view="latest">Update Nilai Terbaru</button>
 </nav>
 <section class="stats">
 <div class="stat"><small>Total data nilai</small><strong id="total">—</strong></div>
@@ -50,7 +50,7 @@ const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLA
 let records=[],mode='all',requestNo=0;
 const $=id=>document.getElementById(id);
 function pick(o,keys){for(const k of keys){if(o[k]!==undefined&&o[k]!==null)return o[k]}return ''}
-function normalize(r){return {timestamp:pick(r,['timestamp','Timestamp','Waktu','waktu','tanggal']),nama:pick(r,['nama','Nama']),absen:pick(r,['absen','Absen','No Absen','noAbsen']),kelas:pick(r,['kelas','Kelas']),mapel:pick(r,['mapel','Mapel','Mata Pelajaran']),kuis:pick(r,['kuis','Kuis']),nilai:pick(r,['nilai','Nilai','score','Score']),benar:pick(r,['jumlahBenar','JumlahBenar','jumlah_benar','Benar']),soal:pick(r,['jumlahSoal','JumlahSoal','jumlah_soal','Jumlah Soal'])}}
+function normalize(r,index){return {timestamp:pick(r,['timestamp','Timestamp','Waktu','waktu','tanggal','createdAt']),nama:pick(r,['nama','Nama','name']),absen:pick(r,['absen','Absen','No Absen','noAbsen']),kelas:pick(r,['kelas','Kelas']),mapel:pick(r,['mapel','Mapel','Mata Pelajaran','mataPelajaran']),kuis:pick(r,['kuis','Kuis','namaKuis']),nilai:pick(r,['nilai','Nilai','score','Score']),benar:pick(r,['jumlahBenar','JumlahBenar','jumlah_benar','Benar','correct']),soal:pick(r,['jumlahSoal','JumlahSoal','jumlah_soal','Jumlah Soal','total']),_order:index}}
 function dateOf(v){if(!v)return null;let d=new Date(v);if(!isNaN(d))return d;const s=String(v);const m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);return null}
 function dateKey(v){const d=dateOf(v);if(!d)return '';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fmtDate(v){const d=dateOf(v);return d?d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):String(v||'—')}
@@ -59,12 +59,12 @@ function setStatus(msg,error=false){$('status').textContent=msg;$('status').clas
 function load(){const id=++requestNo;$('refresh').disabled=true;setStatus('Mengambil data dari Google Sheets…');
 const cb='sheetCallback'+id;const script=document.createElement('script');let done=false;
 const cleanup=()=>{if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];$('refresh').disabled=false};
-window[cb]=payload=>{if(id!==requestNo)return;cleanup();let arr=Array.isArray(payload)?payload:(payload&& (payload.data||payload.rows||payload.records));if(!Array.isArray(arr)){setStatus('Format data belum sesuai. Pastikan Apps Script mengirim JSONP berisi array data.',true);return}records=arr.map(normalize);setStatus('Data berhasil dimuat: '+records.length+' baris.');render()};
+window[cb]=payload=>{if(id!==requestNo)return;cleanup();let arr=Array.isArray(payload)?payload:(payload&& (payload.data||payload.rows||payload.records));if(!Array.isArray(arr)){setStatus('Format data belum sesuai. Pastikan Apps Script mengirim JSONP berisi array data.',true);return}records=arr.map((r,i)=>normalize(r,i));setStatus('Data berhasil dimuat: '+records.length+' baris.');render()};
 script.onerror=()=>{cleanup();setStatus('Gagal membaca data. Periksa fungsi doGet() JSONP pada Apps Script dan akses web app.',true)};
 script.src=ENDPOINT+'?action=read&callback='+cb+'&_='+Date.now();document.head.appendChild(script);
 const timer=setTimeout(()=>{cleanup();setStatus('Waktu tunggu habis. Apps Script belum merespons data. Tambahkan doGet() untuk membaca Sheet.',true)},15000)}
-function visible(){let a=[...records];if(mode==='latest')a.sort((x,y)=>(dateOf(y.timestamp)?.getTime()||0)-(dateOf(x.timestamp)?.getTime()||0));if(mode==='date'){const day=$('date').value;a=a.filter(r=>dateKey(r.timestamp)===day)}const q=$('search').value.trim().toLowerCase();if(q)a=a.filter(r=>[r.nama,r.kelas,r.mapel,r.kuis,r.absen].some(v=>String(v).toLowerCase().includes(q)));const c=$('classFilter').value;if(c)a=a.filter(r=>String(r.kelas)===c);return a}
-function render(){const data=visible();$('total').textContent=records.length;$('average').textContent=records.length?(records.reduce((s,r)=>s+(num(r.nilai)||0),0)/records.length).toFixed(1):'—';const sorted=[...records].sort((a,b)=>(dateOf(b.timestamp)?.getTime()||0)-(dateOf(a.timestamp)?.getTime()||0));$('lastDate').textContent=sorted.length?fmtDate(sorted[0].timestamp):'—';
+function visible(){let a=[...records];if(mode==='latest')a.sort((x,y)=>{const tx=dateOf(x.timestamp)?.getTime(),ty=dateOf(y.timestamp)?.getTime();if(tx!==undefined&&tx!==null&&ty!==undefined&&ty!==null&&tx!==ty)return ty-tx;if((tx??null)!==(ty??null))return (ty??-Infinity)-(tx??-Infinity);return y._order-x._order});if(mode==='date'){const day=$('date').value;a=a.filter(r=>dateKey(r.timestamp)===day)}const q=$('search').value.trim().toLowerCase();if(q)a=a.filter(r=>[r.nama,r.kelas,r.mapel,r.kuis,r.absen].some(v=>String(v).toLowerCase().includes(q)));const c=$('classFilter').value;if(c)a=a.filter(r=>String(r.kelas)===c);return a}
+function render(){const data=visible();$('total').textContent=records.length;$('average').textContent=records.length?(records.reduce((s,r)=>s+(num(r.nilai)||0),0)/records.length).toFixed(1):'—';const sorted=[...records].sort((a,b)=>{const ta=dateOf(a.timestamp)?.getTime(),tb=dateOf(b.timestamp)?.getTime();if(ta!=null&&tb!=null&&ta!==tb)return tb-ta;if(ta==null&&tb!=null)return 1;if(tb==null&&ta!=null)return -1;return b._order-a._order});$('lastDate').textContent=sorted.length?fmtDate(sorted[0].timestamp):'—';
 const classes=[...new Set(records.map(r=>String(r.kelas||'').trim()).filter(Boolean))].sort();const old=$('classFilter').value;$('classFilter').innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option>'+esc(c)+'</option>').join('');$('classFilter').value=classes.includes(old)?old:'';
 $('rows').innerHTML=data.length?data.map(r=>'<tr><td>'+esc(fmtDate(r.timestamp))+'</td><td><b>'+esc(r.nama)+'</b></td><td>'+esc(r.absen)+'</td><td>'+esc(r.kelas)+'</td><td>'+esc(r.mapel)+'</td><td>'+esc(r.kuis)+'</td><td class="score">'+esc(r.nilai)+'</td><td>'+esc(r.benar)+'</td><td>'+esc(r.soal)+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">Tidak ada nilai yang cocok.</td></tr>'}
 function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -73,4 +73,4 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 $('csv').addEventListener('click',()=>{const data=visible();const cols=['timestamp','nama','absen','kelas','mapel','kuis','nilai','benar','soal'];const lines=[['Waktu','Nama','Absen','Kelas','Mapel','Kuis','Nilai','Jumlah Benar','Jumlah Soal'],...data.map(r=>cols.map(k=>r[k]))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='report-nilai.csv';a.click();URL.revokeObjectURL(a.href)});
 load();
 </script>
-<script src="quiz-review-helper.js?v=standard-20261205-v7"></script><script src="quiz-universal.js?v=standard-20261205-v7"></script></body></html>
+</body></html>
