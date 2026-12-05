@@ -20,7 +20,7 @@ function injectStyle(){
  const s=document.createElement('style');s.id='k4q-style';s.textContent='.k4q-panel{background:#fff;border-radius:18px;padding:18px;margin:18px 0;box-shadow:0 5px 18px #0002}.k4q-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.k4q-row input{flex:1;min-width:220px;padding:11px;border:1px solid #bbb;border-radius:10px}.k4q-btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;background:#176b4b;color:#fff}.k4q-btn.alt{background:#283593}.k4q-btn.warn{background:#ef6c00}.k4q-history{margin-top:12px}.k4q-history div{padding:9px;border-bottom:1px solid #ddd}.k4q-review{margin-top:18px}.k4q-card{border:1px solid #ddd;border-radius:14px;padding:14px;margin:10px 0;background:#fafafa}.k4q-card .method{background:#eef7ff;border-radius:10px;padding:10px;margin-top:10px}.k4q-card .chosen{font-weight:700}.k4q-card .unanswered{color:#b71c1c}.k4q-note{font-size:13px;color:#607d8b;margin-top:7px}';
  document.head.appendChild(s);
 }
-function resultText(){const el=document.querySelector('#result,.result,[aria-live="polite"]');return el?.innerText||''}
+function resultText(){const el=document.querySelector('#result,#scoreBox,#score,.result,[aria-live="polite"]');return el?.innerText||''}
 function numericScore(){
  const t=resultText(),m=t.match(/(\d+)\s*\/\s*(\d+)/);if(m)return {correct:+m[1],total:+m[2],nilai:Math.round(+m[1]/+m[2]*100)};
  const p=t.match(/(\d+(?:[.,]\d+)?)\s*%/);if(p)return {correct:null,total:null,nilai:Math.round(parseFloat(p[1].replace(',','.')))};
