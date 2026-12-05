@@ -24,15 +24,23 @@ async function finish(){const st=student();if(!st.nama||!st.absen||!st.kelas){al
 function cleanupLegacy(){if(!$('q4u-actions-panel'))return;document.querySelectorAll('button,input[type=button],input[type=submit]').forEach(el=>{if(el.closest('#q4u-actions-panel'))return;if(el.closest('.question,.soal,.quiz-question,[data-question],fieldset,.q'))return;el.remove()});document.querySelectorAll('input#name,input[name=name],input#nama,input[name=nama],input[name=studentName],input[id*=student i],input[name*=student i]').forEach(el=>{if(!el.closest('#q4u-identity-panel'))(el.closest('label')||el).remove()});document.querySelectorAll('#history,#historyList,#historyPanel').forEach(el=>{if(!el.closest('#q4u-actions-panel'))el.remove()});document.querySelectorAll('.actions,.action-buttons,.quiz-actions').forEach(w=>{if(!w.closest('#q4u-actions-panel')&&!w.querySelector('button,input[type=button],input[type=submit]')){const text=(w.innerText||'').trim();if(!text||/hasil|nilai|riwayat/i.test(text))w.remove()}})}
 function setup(){if(!isQuizPage())return;if($('q4u-actions-panel')){cleanupLegacy();reposition();return}styles();
 const form=document.querySelector('form'),qs=groups().map(n=>boxFor(n)).filter(Boolean);
-const identity=$('q4u-identity-panel')||document.createElement('section');identity.id='q4u-identity-panel';identity.className='q4u-panel';
-if(!identity.querySelector('#q4u-nama'))identity.innerHTML='<h3>Identitas Siswa <span style="color:#c62828">(wajib diisi setiap mengerjakan kuis)</span></h3><div class="q4u-actions" id="q4u-identity-fields"></div>';
-const fields=identity.querySelector('#q4u-identity-fields');
-[['nama','Nama siswa'],['absen','No absen'],['kelas','Kelas']].forEach(([key,label])=>{
- let input=document.createElement('input');input.id='q4u-'+key;input.placeholder=label;if(key==='absen')input.inputMode='numeric';input.type='text';
- input.classList.add('q4u-field');input.autocomplete='off';input.required=true;input.setAttribute('aria-required','true');
- const wrap=document.createElement('label');wrap.style.cssText='display:flex;flex-direction:column;gap:5px;flex:1;min-width:145px';wrap.textContent=label;wrap.appendChild(input);fields.appendChild(wrap);
-
-});
+let identity=$('q4u-identity-panel');
+if(!identity){
+ identity=document.createElement('section');identity.id='q4u-identity-panel';identity.className='q4u-panel';
+ identity.innerHTML='<h3>Identitas Siswa <span style="color:#c62828">(wajib diisi setiap mengerjakan kuis)</span></h3><div class="q4u-actions" id="q4u-identity-fields"></div>';
+}
+let fields=identity.querySelector('#q4u-identity-fields');
+if(!fields && !identity.querySelector('#q4u-nama')){
+ fields=document.createElement('div');fields.id='q4u-identity-fields';fields.className='q4u-actions';identity.appendChild(fields);
+}
+if(fields){
+ [['nama','Nama siswa'],['absen','No absen'],['kelas','Kelas']].forEach(([key,label])=>{
+  if(identity.querySelector('#q4u-'+key))return;
+  let input=document.createElement('input');input.id='q4u-'+key;input.placeholder=label;if(key==='absen')input.inputMode='numeric';input.type='text';
+  input.classList.add('q4u-field');input.autocomplete='off';input.required=true;input.setAttribute('aria-required','true');
+  const wrap=document.createElement('label');wrap.style.cssText='display:flex;flex-direction:column;gap:5px;flex:1;min-width:145px';wrap.textContent=label;wrap.appendChild(input);fields.appendChild(wrap);
+ });
+}
 if(qs[0])qs[0].insertAdjacentElement('beforebegin',identity);else if(form)form.insertAdjacentElement('beforebegin',identity);else {const first=document.querySelector('.question,.soal,.quiz-question,[data-question]');if(first)first.insertAdjacentElement('beforebegin',identity);else document.body.insertBefore(identity,document.body.firstChild)}
 const panel=document.createElement('section');panel.id='q4u-actions-panel';panel.className='q4u-panel';
 panel.innerHTML='<h3>Menu Kuis</h3><div class="q4u-actions"><button id="q4u-finish">Selesai</button><button class="secondary" id="q4u-history-btn">Riwayat Nilai</button><button class="secondary" id="q4u-review-btn">Periksa Jawaban</button><button class="warning" id="q4u-retry">Ulangi Kuis</button></div><div id="q4u-status" class="q4u-muted" aria-live="polite"></div><div id="q4u-history" hidden></div>';
