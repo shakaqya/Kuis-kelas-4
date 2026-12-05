@@ -24,24 +24,12 @@ jobs:
               if '.git' in file.parts:
                   continue
               text = file.read_text(encoding='utf-8')
-              text = text.replace(chr(92) + 'n</body>', '</body>')
-              text = text.replace('\\\\n</body>', '\\n</body>')
-              if 'quiz-review-helper.js' not in text:
-                  helper = '<script src="quiz-review-helper.js?v=standard-20261205"></script>'
-                  if re.search(r'<script[^>]+src=["\'][^"\']*quiz-universal\.js', text, re.I):
-                      text = re.sub(r'(<script[^>]+src=["\'][^"\']*quiz-universal\.js[^"\']*["\'][^>]*></script>)', helper + r'\1', text, count=1, flags=re.I)
-                  else:
-                      tag = helper + '<script src="quiz-universal.js?v=standard-20261205"></script>'
-                      if re.search(r'</body\s*>', text, re.I):
-                          text = re.sub(r'</body\s*>', tag + '</body>', text, count=1, flags=re.I)
-                      else:
-                          text += tag
-              elif not re.search(r'<script[^>]+src=["\'][^"\']*quiz-universal\.js', text, re.I):
-                  tag = '<script src="quiz-universal.js?v=standard-20261205"></script>'
-                  if re.search(r'</body\s*>', text, re.I):
-                      text = re.sub(r'</body\s*>', tag + '</body>', text, count=1, flags=re.I)
-                  else:
-                      text += tag
+              text = re.sub(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*quiz-(?:universal|review-helper)\.js[^"\']*["\'])[^>]*>\s*</script>', '', text, flags=re.I)
+              tag = '<script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script>'
+              if re.search(r'</body\s*>', text, re.I):
+                  text = re.sub(r'</body\s*>', tag + '</body>', text, count=1, flags=re.I)
+              else:
+                  text += tag
               file.write_text(text, encoding='utf-8')
               changed.append(str(file))
           print(f"Attached standard quiz controller to {len(changed)} HTML pages")
