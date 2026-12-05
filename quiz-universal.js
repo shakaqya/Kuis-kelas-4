@@ -26,7 +26,7 @@ function setup(){if(!isQuizPage())return;if($('q4u-actions-panel')){cleanupLegac
 const form=document.querySelector('form'),qs=groups().map(n=>boxFor(n)).filter(Boolean);
 const identity=document.createElement('section');identity.id='q4u-identity-panel';identity.className='q4u-panel';
 identity.innerHTML='<h3>Identitas Siswa <span style="color:#c62828">(wajib diisi setiap mengerjakan kuis)</span></h3><div class="q4u-actions" id="q4u-identity-fields"></div>';
-const fields=$('q4u-identity-fields');
+const fields=identity.querySelector('#q4u-identity-fields');
 [['nama','Nama siswa'],['absen','No absen'],['kelas','Kelas']].forEach(([key,label])=>{
  let input=document.createElement('input');input.id='q4u-'+key;input.placeholder=label;if(key==='absen')input.inputMode='numeric';input.type='text';
  input.classList.add('q4u-field');input.autocomplete='off';input.required=true;input.setAttribute('aria-required','true');
