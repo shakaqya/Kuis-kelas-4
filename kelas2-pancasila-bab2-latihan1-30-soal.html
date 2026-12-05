@@ -17,4 +17,4 @@ function hideHistory(){document.getElementById("history").style.display="none"}
 function clearHistory(){if(confirm("Hapus seluruh riwayat nilai di perangkat ini?")){localStorage.removeItem(storeKey);showHistory()}}
 function resetQuiz(){if(!confirm("Ulangi kuis dan hapus jawaban saat ini? Riwayat nilai tetap tersimpan."))return;render();updateProgress();window.lastResult=null;let b=document.getElementById("scoreBox");b.className="feedback show";b.textContent="Kerjakan soal, lalu pilih Periksa Nilai.";hideHistory();window.scrollTo({top:0,behavior:"smooth"});}
 render();
-</script><script src="quiz-review-helper.js?v=standard-20261205-v2"></script><script src="quiz-universal.js?v=standard-20261205-v2"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v3"></script><script src="quiz-universal.js?v=standard-20261205-v3"></script></body></html>

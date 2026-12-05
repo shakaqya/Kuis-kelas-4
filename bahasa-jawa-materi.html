@@ -53,5 +53,5 @@ speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
 function speak(text){if(!('speechSynthesis' in window)){alert('Browser iki durung ndhukung audio otomatis.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const idx=document.getElementById('voiceSelect').value;if(idx!==''&&voices[idx])u.voice=voices[idx];u.lang=(u.voice&&u.voice.lang)||'jv-ID';u.rate=.86;u.pitch=1;speechSynthesis.speak(u)}
 </script>
 
-<script src="quiz-review-helper.js?v=standard-20261205-v2"></script><script src="quiz-universal.js?v=standard-20261205-v2"></script></body>
+<script src="quiz-review-helper.js?v=standard-20261205-v3"></script><script src="quiz-universal.js?v=standard-20261205-v3"></script></body>
 </html>
