@@ -5,7 +5,7 @@ const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLA
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=()=>{const seen=new Set(),out=[];document.querySelectorAll('input[type=radio][name],input[type=checkbox][name]').forEach(x=>{if(!seen.has(x.name)){seen.add(x.name);out.push(x.name)}});return out};
-const isQuizPage=()=>{const p=location.pathname.toLowerCase();if(/menu|kelas2-qya|kelas-2-menu/.test(p))return false;return groups().length>0||document.querySelector('.question,.soal,.quiz-question,[data-question],form input[type=submit]')!==null||/(quiz|kuis|soal|latihan|ujian|evaluasi|kelas2|kelas-2)/i.test(p)};
+const isQuizPage=()=>{const p=location.pathname.toLowerCase();if(p==='/'||p==='/index.html'||p==='/kuis-kelas-4/'||p==='/kuis-kelas-4/index.html'||/\/index\.html$/.test(p))return false;if(/menu|kelas2-qya|kelas-2-menu/.test(p))return false;return groups().length>0||document.querySelector('.question,.soal,.quiz-question,[data-question],form input[type=submit]')!==null||/(quiz|kuis|soal|latihan|ujian|evaluasi|kelas2|kelas-2)/i.test(p)};
 const boxFor=name=>{const x=document.querySelector('input[name="'+CSS.escape(name)+'"]');if(!x)return null;return x.closest('.question,.soal,.quiz-question,[data-question],fieldset,article,li,.q,.card,section')||x.closest('div')};
 const questionBoxes=()=>{const explicit=[...document.querySelectorAll('.question,.soal,.quiz-question,[data-question]')];return explicit.length?explicit:groups().map(n=>boxFor(n)).filter(Boolean)};
 const titleFor=(box,i)=>box?.querySelector('h2,h3,h4')?.innerText?.trim()||box?.querySelector('b,strong')?.innerText?.trim()||'Soal '+(i+1);
