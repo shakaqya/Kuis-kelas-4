@@ -27,4 +27,4 @@ function showHistory(){let arr=[];try{arr=JSON.parse(localStorage.getItem('kelas
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function resetQuiz(){if(confirm('Mulai ulang dan hapus jawaban saat ini?')){window.currentScore=null;render();document.getElementById('result').className='feedback';document.getElementById('history').className='feedback';window.scrollTo({top:0,behavior:'smooth'});}}
 render();
-</script></body></html>
+</script><script src="quiz-universal.js"></script></body></html>
