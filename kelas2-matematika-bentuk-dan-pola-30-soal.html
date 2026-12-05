@@ -26,4 +26,4 @@ function saveScore(){if(!lastScore){alert('Silakan tekan Periksa Nilai terlebih 
 function renderHistory(){let h=JSON.parse(localStorage.getItem('nilai-matematika-kelas2-bentuk-pola')||'[]');document.getElementById('historyList').innerHTML=h.length?h.map((x,i)=>'<div class="history-row"><b>Latihan '+(h.length-i)+'</b> — '+esc(x.score)+'/100 ('+esc(x.correct)+'/30 benar)<br><span class="muted">'+esc(x.date)+'</span></div>').join(''):'Belum ada nilai tersimpan. Selesaikan kuis lalu tekan Simpan Nilai.';}
 function resetQuiz(){if(!confirm('Mulai ulang? Jawaban saat ini akan dihapus.'))return;document.getElementById('quiz').reset();checked=false;lastScore=null;updateProgress();showTab('quiz');}
 render();showTab('quiz');
-</script><script src="quiz-review-helper.js?v=standard-20261205-v6"></script><script src="quiz-universal.js?v=standard-20261205-v6"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v7"></script><script src="quiz-universal.js?v=standard-20261205-v7"></script></body></html>

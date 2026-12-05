@@ -51,4 +51,4 @@ function clearHistory(){if(confirm('Hapus semua riwayat nilai pada perangkat ini
 function retryQuiz(){if(confirm('Mulai ulang? Semua jawaban yang sedang dipilih akan dihapus.')){document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);document.querySelectorAll('.feedback').forEach(x=>{x.className='feedback';x.innerHTML=''});document.getElementById('result').className='hidden';window.scrollTo({top:0,behavior:'smooth'})}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
-</script><script src="quiz-review-helper.js?v=standard-20261205-v6"></script><script src="quiz-universal.js?v=standard-20261205-v6"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v7"></script><script src="quiz-universal.js?v=standard-20261205-v7"></script></body></html>
