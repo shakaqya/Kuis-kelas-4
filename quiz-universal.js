@@ -39,7 +39,7 @@ const panel=document.createElement('section');panel.id='q4u-actions-panel';panel
 panel.innerHTML='<h3>📚 Menu Kuis</h3><div class="q4u-actions"><button id="q4u-finish">✅ Selesai</button><button class="secondary" id="q4u-history-btn">🕘 Riwayat Nilai</button><button class="secondary" id="q4u-review-btn">🔎 Periksa Jawaban</button><button class="warning" id="q4u-retry">↻ Ulangi Kuis</button></div><div id="q4u-status" class="q4u-muted" aria-live="polite"></div><div id="q4u-history" hidden></div>';
 if(qs.length)qs[qs.length-1].insertAdjacentElement('afterend',panel);else if(form)form.insertAdjacentElement('afterend',panel);else document.body.appendChild(panel);
 document.querySelectorAll('#history,#historyList').forEach(el=>{if(!el.closest('#q4u-actions-panel'))el.remove()});
-document.querySelectorAll('button,input[type=button],input[type=submit]').forEach(el=>{if(el.closest('#q4u-actions-panel'))return;const t=(el.innerText||el.value||'').trim();if(/periksa nilai|periksa jawaban|check answers?|simpan nilai|save score|riwayat nilai|show history|coba lagi|ulangi kuis|reset quiz/i.test(t))el.remove()});
+document.querySelectorAll('button,input[type=button],input[type=submit]').forEach(el=>{if(el.closest('#q4u-actions-panel'))return;const t=(el.innerText||el.value||'').trim();if(/periksa nilai|periksa jawaban|koreksi jawaban|check answers?|simpan nilai|save score|riwayat nilai|show history|coba lagi|ulangi|reset quiz/i.test(t))el.remove()});
 document.querySelectorAll('a').forEach(el=>{if(/riwayat nilai|simpan nilai|periksa nilai|periksa jawaban|coba lagi|ulangi kuis/i.test((el.innerText||'').trim()))el.remove()});
 $('q4u-finish').onclick=finish;
 $('q4u-history-btn').onclick=()=>{$('q4u-history').hidden=!$('q4u-history').hidden;renderHistory()};
