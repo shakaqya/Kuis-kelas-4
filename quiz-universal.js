@@ -27,6 +27,12 @@ function numericScore(){
  return null;
 }
 function history(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}}
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9UuCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
+function studentField(id,label,placeholder){let el=document.getElementById(id);if(el)return el;const wrap=document.createElement('label');wrap.style.cssText='display:block;min-width:160px;flex:1';wrap.textContent=label;el=document.createElement('input');el.id=id;el.placeholder=placeholder;el.style.cssText='display:block;width:100%;box-sizing:border-box;padding:11px;border:1px solid #bbb;border-radius:10px;margin-top:5px';wrap.appendChild(el);return wrap;}
+async function sendRemote(item){
+ const payload={nama:item.nama,name:item.nama,absen:item.absen,nomorAbsen:item.absen,kelas:item.kelas,mapel:document.title||'Kuis',mataPelajaran:document.title||'Kuis',kuis:document.title||location.pathname,namaKuis:document.title||location.pathname,nilai:item.nilai,benar:item.correct,jumlahBenar:item.correct,total:item.total,jumlahSoal:item.total,waktu:item.waktu};
+ await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+}
 function renderHistory(){
  const el=document.getElementById('k4q-history');if(!el)return;
  const h=history();el.innerHTML=h.length?h.map((x,i)=>'<div><b>'+esc((i+1)+'. '+x.nama)+'</b> — '+esc(x.nilai+' ('+(x.correct==null?'hasil tersimpan':x.correct+'/'+x.total)+')')+'<br><small>'+esc(x.quiz)+' · '+esc(x.waktu)+'</small></div>').join(''):'Belum ada nilai tersimpan pada perangkat ini.';
@@ -55,16 +61,20 @@ function doCheck(){
 }
 function saveIfScore(force){
  const s=numericScore();if(!s){if(force)alert('Periksa nilai terlebih dahulu, lalu tekan Simpan Nilai.');return}
- const nama=(document.getElementById('k4q-name')?.value||'Siswa').trim()||'Siswa';
- const item={nama,nilai:s.nilai,correct:s.correct,total:s.total,quiz:document.title||location.pathname,waktu:new Date().toLocaleString('id-ID')};
+ const nama=(document.getElementById('k4q-name')?.value||'').trim();
+ const absen=(document.getElementById('k4q-absen')?.value||'').trim();
+ const kelas=(document.getElementById('k4q-kelas')?.value||'').trim();
+ if(!nama||!absen||!kelas){if(force)alert('Isi nama, nomor absen, dan kelas sebelum menyimpan nilai.');return}
+ const item={nama,absen,kelas,nilai:s.nilai,correct:s.correct,total:s.total,quiz:document.title||location.pathname,waktu:new Date().toISOString()};
  const h=history();h.unshift(item);localStorage.setItem(KEY,JSON.stringify(h.slice(0,100)));renderHistory();
- const msg=document.getElementById('k4q-save-msg');if(msg)msg.textContent='✅ Nilai tersimpan: '+nama+' — '+s.nilai;
+ const msg=document.getElementById('k4q-save-msg');if(msg)msg.textContent='⏳ Nilai disimpan di perangkat; mengirim ke Google Sheets...';
+ sendRemote(item).then(()=>{if(msg)msg.textContent='✅ Permintaan pengiriman nilai sudah dikirim. Periksa Google Sheets untuk memastikan data masuk.'}).catch(()=>{if(msg)msg.textContent='⚠️ Gagal mengirim ke Google Sheets. Nilai lokal tetap tersimpan.'});
 }
 function setup(){
  injectStyle();
  if(document.getElementById('k4q-panel'))return;
  const panel=document.createElement('section');panel.id='k4q-panel';panel.className='k4q-panel';
- panel.innerHTML='<h2>🎓 Penilaian Quiz</h2><div class="k4q-row"><input id="k4q-name" placeholder="Nama siswa" autocomplete="name"><button class="k4q-btn" id="k4q-check">✅ Periksa Nilai</button><button class="k4q-btn alt" id="k4q-correct">📝 Koreksi & Cara Mengerjakan</button><button class="k4q-btn" id="k4q-save">💾 Simpan Nilai</button><button class="k4q-btn warn" id="k4q-reset">🔄 Ulangi Quiz</button></div><div id="k4q-save-msg" class="k4q-note"></div><h3>📊 Riwayat Nilai</h3><div id="k4q-history" class="k4q-history"></div>';
+ panel.innerHTML='<h2>🎓 Penilaian Quiz</h2><div class="k4q-row"><input id="k4q-name" placeholder="Nama siswa" autocomplete="name"><input id="k4q-absen" placeholder="Nomor absen" inputmode="numeric"><input id="k4q-kelas" placeholder="Kelas"><button class="k4q-btn" id="k4q-check">✅ Periksa Nilai</button><button class="k4q-btn alt" id="k4q-correct">📝 Koreksi & Cara Mengerjakan</button><button class="k4q-btn" id="k4q-save">💾 Simpan Nilai</button><button class="k4q-btn warn" id="k4q-reset">🔄 Ulangi Quiz</button></div><div id="k4q-save-msg" class="k4q-note"></div><h3>📊 Riwayat Nilai</h3><div id="k4q-history" class="k4q-history"></div>';
  const form=document.querySelector('form');if(form)form.insertAdjacentElement('afterend',panel);else document.body.insertBefore(panel,document.body.firstChild);
  const nm=localStorage.getItem('k4q-name')||'';document.getElementById('k4q-name').value=nm;
  document.getElementById('k4q-name').addEventListener('input',e=>localStorage.setItem('k4q-name',e.target.value));
