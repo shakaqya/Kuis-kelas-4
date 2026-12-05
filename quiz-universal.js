@@ -29,7 +29,7 @@ const fields=$('q4u-identity-fields');
 [['nama','Nama siswa','nama'],['absen','No absen','absen'],['kelas','Kelas','kelas']].forEach(([key,label,legacy])=>{
  let input=identityInput(key);
  if(!input){input=document.createElement('input');input.id='q4u-'+key;input.placeholder=label;if(key==='absen')input.inputMode='numeric'}
- input.classList.add('q4u-field');input.autocomplete='off';
+ const oldLabel=input.closest('label');if(oldLabel&&!oldLabel.closest('#q4u-identity-panel'))oldLabel.remove();if(input.id){document.querySelectorAll('label[for="'+CSS.escape(input.id)+'"]').forEach(l=>{if(!l.closest('#q4u-identity-panel'))l.remove()})}input.classList.add('q4u-field');input.autocomplete='off';
  const wrap=document.createElement('label');wrap.style.cssText='display:flex;flex-direction:column;gap:5px;flex:1;min-width:145px';wrap.textContent=label;wrap.appendChild(input);fields.appendChild(wrap);
  const saved=localStorage.getItem('q4u-'+key);if(saved&&!input.value)input.value=saved;
  input.addEventListener('change',()=>localStorage.setItem('q4u-'+key,input.value.trim()));
