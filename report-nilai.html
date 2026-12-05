@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Report Nilai — Ruang Belajar</title>
+<style>
+:root{--green:#176b4b;--blue:#283593;--ink:#18352b;--muted:#64748b;--line:#e5eaf0;--bg:#f3f7f6;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#176b4b,#283593);color:white;padding:26px max(18px,calc((100% - 1180px)/2))}
+header a{color:#e4f5ed;text-decoration:none;font-weight:650}header h1{margin:18px 0 5px;font-size:clamp(25px,4vw,38px)}header p{margin:0;color:#e5eefa}
+main{max-width:1180px;margin:24px auto;padding:0 18px}
+.nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid #d7e2df;background:white;color:#29483d;padding:11px 15px;border-radius:12px;font-weight:750;cursor:pointer}.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:0 4px 16px #19352b0a}.stat{padding:17px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:28px;margin-top:5px}.panel{padding:18px;margin-bottom:16px}.panel h2{font-size:19px;margin:0 0 14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:170px;flex:1}.field label{font-size:12px;font-weight:750;color:#52645d}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #d8e1e7;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--green);color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#e9efff;color:#283593}.btn:disabled{opacity:.55;cursor:wait}
+.status{font-size:13px;color:var(--muted);margin:10px 0 0}.status.error{color:#b42318}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px;font-size:13px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f7faf9;color:#52645d;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}td.score{font-weight:800;color:var(--green)}.empty{text-align:center;padding:35px;color:var(--muted)}
+.view{display:none}.view.active{display:block}.pill{display:inline-block;border-radius:30px;background:#e8f4ed;color:#176b4b;padding:4px 9px;font-size:11px;font-weight:800}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.stat strong{font-size:24px}.panel{padding:14px}}
+</style></head>
+<body>
+<header><a href="index.html">← Kembali ke Ruang Belajar</a><h1>📊 Dashboard Report Nilai</h1><p>Rekap nilai kuis siswa dari Google Sheets</p></header>
+<main>
+<nav class="nav" aria-label="Menu report">
+<button class="tab active" data-view="all">Report Seluruh Nilai</button>
+<button class="tab" data-view="date">Report per Tanggal</button>
+<button class="tab" data-view="latest">Nilai Paling Update</button>
+</nav>
+<section class="stats">
+<div class="stat"><small>Total data nilai</small><strong id="total">—</strong></div>
+<div class="stat"><small>Rata-rata nilai</small><strong id="average">—</strong></div>
+<div class="stat"><small>Data terbaru</small><strong id="lastDate" style="font-size:17px">—</strong></div>
+</section>
+<section class="panel">
+<h2 id="viewTitle">Seluruh Nilai Siswa</h2>
+<div class="filters">
+<div class="field"><label for="search">Cari nama / kelas / mapel</label><input id="search" placeholder="Ketik kata kunci…"></div>
+<div class="field" id="dateField" style="display:none"><label for="date">Pilih tanggal</label><input type="date" id="date"></div>
+<div class="field"><label for="classFilter">Kelas</label><select id="classFilter"><option value="">Semua kelas</option></select></div>
+<button class="btn" id="refresh">↻ Muat ulang</button>
+<button class="btn secondary" id="csv">Unduh CSV</button>
+</div>
+<p class="status" id="status">Menghubungkan ke Google Sheets…</p>
+</section>
+<section class="panel">
+<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Nama</th><th>Absen</th><th>Kelas</th><th>Mata Pelajaran</th><th>Kuis</th><th>Nilai</th><th>Benar</th><th>Jumlah Soal</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">Memuat data…</td></tr></tbody></table></div>
+</section>
+</main>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzjnaBW8W1PTTr4iwoHuYWLAp7Rs_p9UuCaS3j_Hs8cOdSPQPWy8NRNbgLnB8ZgVfhu7A/exec';
+let records=[],mode='all',requestNo=0;
+const $=id=>document.getElementById(id);
+function pick(o,keys){for(const k of keys){if(o[k]!==undefined&&o[k]!==null)return o[k]}return ''}
+function normalize(r){return {timestamp:pick(r,['timestamp','Timestamp','Waktu','waktu','tanggal']),nama:pick(r,['nama','Nama']),absen:pick(r,['absen','Absen','No Absen','noAbsen']),kelas:pick(r,['kelas','Kelas']),mapel:pick(r,['mapel','Mapel','Mata Pelajaran']),kuis:pick(r,['kuis','Kuis']),nilai:pick(r,['nilai','Nilai','score','Score']),benar:pick(r,['jumlahBenar','JumlahBenar','jumlah_benar','Benar']),soal:pick(r,['jumlahSoal','JumlahSoal','jumlah_soal','Jumlah Soal'])}}
+function dateOf(v){if(!v)return null;let d=new Date(v);if(!isNaN(d))return d;const s=String(v);const m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);return null}
+function dateKey(v){const d=dateOf(v);if(!d)return '';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtDate(v){const d=dateOf(v);return d?d.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):String(v||'—')}
+function num(v){const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null}
+function setStatus(msg,error=false){$('status').textContent=msg;$('status').className='status'+(error?' error':'')}
+function load(){const id=++requestNo;$('refresh').disabled=true;setStatus('Mengambil data dari Google Sheets…');
+const cb='sheetCallback'+id;const script=document.createElement('script');let done=false;
+const cleanup=()=>{if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];$('refresh').disabled=false};
+window[cb]=payload=>{if(id!==requestNo)return;cleanup();let arr=Array.isArray(payload)?payload:(payload&& (payload.data||payload.rows||payload.records));if(!Array.isArray(arr)){setStatus('Format data belum sesuai. Pastikan Apps Script mengirim JSONP berisi array data.',true);return}records=arr.map(normalize);setStatus('Data berhasil dimuat: '+records.length+' baris.');render()};
+script.onerror=()=>{cleanup();setStatus('Gagal membaca data. Periksa fungsi doGet() JSONP pada Apps Script dan akses web app.',true)};
+script.src=ENDPOINT+'?action=read&callback='+cb+'&_='+Date.now();document.head.appendChild(script);
+const timer=setTimeout(()=>{cleanup();setStatus('Waktu tunggu habis. Apps Script belum merespons data. Tambahkan doGet() untuk membaca Sheet.',true)},15000)}
+function visible(){let a=[...records];if(mode==='latest')a.sort((x,y)=>(dateOf(y.timestamp)?.getTime()||0)-(dateOf(x.timestamp)?.getTime()||0));if(mode==='date'){const day=$('date').value;a=a.filter(r=>dateKey(r.timestamp)===day)}const q=$('search').value.trim().toLowerCase();if(q)a=a.filter(r=>[r.nama,r.kelas,r.mapel,r.kuis,r.absen].some(v=>String(v).toLowerCase().includes(q)));const c=$('classFilter').value;if(c)a=a.filter(r=>String(r.kelas)===c);return a}
+function render(){const data=visible();$('total').textContent=records.length;$('average').textContent=records.length?(records.reduce((s,r)=>s+(num(r.nilai)||0),0)/records.length).toFixed(1):'—';const sorted=[...records].sort((a,b)=>(dateOf(b.timestamp)?.getTime()||0)-(dateOf(a.timestamp)?.getTime()||0));$('lastDate').textContent=sorted.length?fmtDate(sorted[0].timestamp):'—';
+const classes=[...new Set(records.map(r=>String(r.kelas||'').trim()).filter(Boolean))].sort();const old=$('classFilter').value;$('classFilter').innerHTML='<option value="">Semua kelas</option>'+classes.map(c=>'<option>'+esc(c)+'</option>').join('');$('classFilter').value=classes.includes(old)?old:'';
+$('rows').innerHTML=data.length?data.map(r=>'<tr><td>'+esc(fmtDate(r.timestamp))+'</td><td><b>'+esc(r.nama)+'</b></td><td>'+esc(r.absen)+'</td><td>'+esc(r.kelas)+'</td><td>'+esc(r.mapel)+'</td><td>'+esc(r.kuis)+'</td><td class="score">'+esc(r.nilai)+'</td><td>'+esc(r.benar)+'</td><td>'+esc(r.soal)+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">Tidak ada nilai yang cocok.</td></tr>'}
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));mode=b.dataset.view;$('dateField').style.display=mode==='date'?'flex':'none';$('viewTitle').textContent=mode==='all'?'Seluruh Nilai Siswa':mode==='date'?'Nilai Berdasarkan Tanggal':'Nilai Paling Update';render()}));
+['search','date','classFilter'].forEach(id=>$(id).addEventListener('input',render));$('refresh').addEventListener('click',load);
+$('csv').addEventListener('click',()=>{const data=visible();const cols=['timestamp','nama','absen','kelas','mapel','kuis','nilai','benar','soal'];const lines=[['Waktu','Nama','Absen','Kelas','Mapel','Kuis','Nilai','Jumlah Benar','Jumlah Soal'],...data.map(r=>cols.map(k=>r[k]))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+lines],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='report-nilai.csv';a.click();URL.revokeObjectURL(a.href)});
+load();
+</script></body></html>
