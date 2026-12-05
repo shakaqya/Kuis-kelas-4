@@ -72,4 +72,4 @@ function clearHistory(){if(confirm('Hapus seluruh riwayat nilai latihan ini dari
 function retryQuiz(){if(confirm('Kosongkan semua jawaban dan mulai lagi?')){document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);qs.forEach((q,i)=>{let f=document.getElementById('fb'+i);f.className='feedback';f.innerHTML=''});document.getElementById('result').className='hidden';document.getElementById('history').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
-</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script></body></html>

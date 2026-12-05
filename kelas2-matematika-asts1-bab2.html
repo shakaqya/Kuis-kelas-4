@@ -46,5 +46,5 @@ function correction(){
 function saveScore(){if(!last)check();const nama=(document.getElementById('nama').value||'Siswa').trim();const key='nilai-matematika-kelas2-asts1';const arr=JSON.parse(localStorage.getItem(key)||'[]');arr.unshift({nama,nilai:last.nilai,benar:last.benar,total:last.total,bab:'Bab 2: Penjumlahan dan Pengurangan',waktu:new Date().toLocaleString('id-ID')});localStorage.setItem(key,JSON.stringify(arr.slice(0,100)));saved.textContent='✅ Nilai tersimpan untuk '+nama+': '+last.nilai+' ('+last.benar+'/'+last.total+').';saved.style.display='block'}
 function resetQuiz(){render();last=null;result.textContent='Belum diperiksa.';review.style.display='none';saved.style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('DOMContentLoaded',()=>{render();checkBtn.onclick=check;corrBtn.onclick=correction;saveBtn.onclick=saveScore;resetBtn.onclick=resetQuiz});
-</script><script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script>
-</body></html>
+</script>
+<script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script></body></html>
