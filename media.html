@@ -25,4 +25,4 @@ function speakSlide(i){if(!('speechSynthesis' in window)){alert('Gunakan Chrome 
 function startAll(){if(!('speechSynthesis' in window)){alert('Gunakan Chrome atau Edge untuk fitur suara.');return;}speechSynthesis.cancel();playingAll=true;stopped=false;n=0;document.getElementById('startAll').textContent='🔊 AUDIO SEDANG DIPUTAR...';speakSlide(0);}
 document.getElementById('startAll').addEventListener('click',startAll);document.getElementById('pause').addEventListener('click',()=>{if('speechSynthesis' in window)speechSynthesis.pause();});document.getElementById('stop').addEventListener('click',()=>{stopped=true;playingAll=false;if('speechSynthesis' in window)speechSynthesis.cancel();document.getElementById('startAll').textContent='▶️ MULAI AUDIO DARI AWAL';});show(0);
 </script>
-<script src="quiz-review-helper.js?v=standard-20261205-v4"></script><script src="quiz-universal.js?v=standard-20261205-v4"></script></body></html>
+<script src="quiz-review-helper.js?v=standard-20261205-v5"></script><script src="quiz-universal.js?v=standard-20261205-v5"></script></body></html>

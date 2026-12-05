@@ -79,4 +79,4 @@ function clearHistory(){if(confirm('Hapus seluruh riwayat nilai di browser ini?'
 function retryQuiz(){if(confirm('Kosongkan semua jawaban dan mulai lagi?')){document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);qs.forEach((q,i)=>{let f=document.getElementById('fb'+i);f.className='feedback';f.innerHTML=''});document.getElementById('result').className='hidden';document.getElementById('history').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
-</script><script src="quiz-review-helper.js?v=standard-20261205-v4"></script><script src="quiz-universal.js?v=standard-20261205-v4"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v5"></script><script src="quiz-universal.js?v=standard-20261205-v5"></script></body></html>
