@@ -60,4 +60,4 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function clearHistory(){if(!confirm('Hapus riwayat nilai Bab 3 Latihan 1 dari perangkat ini?'))return;localStorage.removeItem('kelas2-ipas-bab3-latihan1-history');renderHistory()}
 function resetQuiz(){if(!confirm('Kosongkan jawaban dan mulai ulang?'))return;form.querySelectorAll('input').forEach(x=>x.checked=false);checked=false;last=null;document.getElementById('result').classList.add('hidden');document.getElementById('review').classList.add('hidden');updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
 render();updateProgress();renderHistory();
-</script></body></html>
+</script><script src="quiz-universal.js"></script></body></html>
