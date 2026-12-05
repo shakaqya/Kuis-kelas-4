@@ -22,4 +22,4 @@ function hideHistory(){document.getElementById("history").style.display="none"}
 function clearHistory(){if(confirm("Hapus seluruh riwayat nilai pada perangkat ini?")){localStorage.removeItem("pai-kelas4-bab5-asas1-latihan1");showHistory()}}
 function resetQuiz(){if(!confirm("Ulangi kuis? Riwayat nilai tersimpan tidak akan dihapus."))return;render();updateProgress();window.lastResult=null;document.getElementById("scoreBox").className="feedback show";document.getElementById("scoreBox").textContent="Kerjakan soal, lalu tekan Periksa Nilai.";hideHistory();window.scrollTo({top:0,behavior:"smooth"})}
 render();
-</script></body></html>
+</script><script src="quiz-universal.js"></script></body></html>
