@@ -26,4 +26,4 @@ function saveScore(){if(!lastScore){alert('Mangga pencet Periksa Nilai dhisik.')
 function renderHistory(){let h=JSON.parse(localStorage.getItem('nilai-basa-jawa-kelas2-bab3')||'[]');document.getElementById('historyList').innerHTML=h.length?h.map((x,i)=>'<div class="history-row"><b>Latihan '+(h.length-i)+'</b> — '+esc(x.score)+'/100 ('+esc(x.correct)+'/40 bener)<br><span class="muted">'+esc(x.date)+'</span></div>').join(''):'Durung ana nilai sing disimpen.';}
 function resetQuiz(){if(!confirm('Miwiti maneh? Jawaban saiki bakal dibusak.'))return;document.getElementById('quiz').reset();checked=false;lastScore=null;updateProgress();showTab('quiz');}
 render();showTab('quiz');
-</script><script src="quiz-review-helper.js?v=standard-20261205-v5"></script><script src="quiz-universal.js?v=standard-20261205-v5"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v6"></script><script src="quiz-universal.js?v=standard-20261205-v6"></script></body></html>

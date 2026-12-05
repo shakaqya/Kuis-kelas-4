@@ -20,4 +20,4 @@ function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function clearHistory(){if(confirm('Hapus semua riwayat nilai dari perangkat ini?')){localStorage.removeItem(key);renderHistory()}}
 function resetQuiz(){if(confirm('Mulai ulang dan kosongkan semua jawaban?')){document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);questions.forEach((q,i)=>{document.getElementById('fb'+i).classList.remove('show');document.querySelectorAll('#q'+i+' .opt').forEach(el=>el.classList.remove('correct','wrong'))});lastScore=null;document.getElementById('result').textContent='Belum diperiksa. Jawab soal lalu tekan “Periksa Nilai”.';window.scrollTo({top:0,behavior:'smooth'})}}
 renderQuiz();renderHistory();
-</script><script src="quiz-review-helper.js?v=standard-20261205-v5"></script><script src="quiz-universal.js?v=standard-20261205-v5"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v6"></script><script src="quiz-universal.js?v=standard-20261205-v6"></script></body></html>
