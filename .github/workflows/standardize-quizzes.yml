@@ -24,6 +24,7 @@ jobs:
               if '.git' in file.parts:
                   continue
               text = file.read_text(encoding='utf-8')
+              text = text.replace(chr(92) + 'n</body>', '</body>')
               text = text.replace('\\\\n</body>', '\\n</body>')
               if 'quiz-review-helper.js' not in text:
                   helper = '<script src="quiz-review-helper.js?v=standard-20261205"></script>'
