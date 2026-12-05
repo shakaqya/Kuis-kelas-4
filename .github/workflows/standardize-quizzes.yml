@@ -24,9 +24,10 @@ jobs:
               if '.git' in file.parts:
                   continue
               text = file.read_text(encoding='utf-8')
+              text = text.replace('\\\\n</body>', '\\n</body>')
               if re.search(r'<script[^>]+src=["\'][^"\']*quiz-universal\.js(?:\?[^"\']*)?["\']', text, re.I):
                   continue
-              tag = '<script src="quiz-universal.js?v=standard-20261205"></script>'
+              tag = '<script src="quiz-review-helper.js?v=standard-20261205"></script><script src="quiz-universal.js?v=standard-20261205"></script>'
               if re.search(r'</body\s*>', text, re.I):
                   text = re.sub(r'</body\s*>', tag + '\\n</body>', text, count=1, flags=re.I)
               else:
