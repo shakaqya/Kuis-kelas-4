@@ -22,4 +22,4 @@ window.reviewAll=checkAnswers;
 function finishQuiz(){return checkAnswers();}
 function resetQuiz(){if(!confirm("Ulangi kuis? Riwayat nilai sebelumnya tetap tersimpan."))return;document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(x=>x.checked=false);document.querySelectorAll(".feedback").forEach(x=>{x.className="feedback";x.innerHTML=""});document.querySelectorAll(".choice").forEach(x=>x.classList.remove("correct","wrong"));document.getElementById("scoreBox").className="feedback show";document.getElementById("scoreBox").textContent="Isi identitas pada bagian atas kuis, kemudian kerjakan soal.";updateProgress();window.lastResult=null;window.scrollTo({top:0,behavior:"smooth"});}
 render();updateProgress();
-</script><script src="quiz-review-helper.js?v=standard-20261207-v8"></script><script src="quiz-universal.js?v=standard-20261207-v8"></script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v7"></script><script src="quiz-universal.js?v=standard-20261205-v7"></script></body></html>
