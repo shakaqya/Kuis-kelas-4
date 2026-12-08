@@ -1,11 +1,12 @@
 const SPREADSHEET_ID = '1x265eoR91QVNkUnUIdkwPusTw9LEg2iAxZIWh7VpkSE';
-const SHEET_NAME = ''; // Kosong = gunakan sheet pertama.
+const SHEET_NAME = 'Riwayat Kuis'; // Tab khusus untuk semua kuis, data lama tetap aman.
 
 const HEADERS = ['Waktu','Nama','No Absen','Kelas','Mapel','Bab/Kuis','Jumlah Soal','Benar','Salah','Kosong','Nilai'];
 
 function getSheet_() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sheet = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : ss.getSheets()[0];
+  if (!sheet && SHEET_NAME) sheet = ss.insertSheet(SHEET_NAME);
   if (!sheet) throw new Error('Sheet tujuan tidak ditemukan.');
   if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
   else {
