@@ -29,4 +29,4 @@ function hideHistory(){document.getElementById("history").style.display="none"}
 function clearHistory(){if(confirm("Busak riwayat lokal ing piranti iki? Data Google Sheets ora dibusak.")){localStorage.removeItem(storageKey);showHistory()}}
 function resetQuiz(){if(!confirm("Baleni kuis saka wiwitan? Jawaban saiki bakal dibusak, riwayat nilai tetep ana."))return;savedThisAttempt=false;render();updateProgress();let b=document.getElementById("scoreBox");b.className="feedback show";b.textContent="Rampungna soal, banjur pencet Selesai kanggo nyimpen nilai.";hideHistory();window.scrollTo({top:0,behavior:"smooth"})}
 render();updateProgress();
-</script></body></html>
+</script><script src="quiz-review-helper.js?v=standard-20261205-v7"></script><script src="quiz-universal.js?v=standard-20261205-v7"></script></body></html>
